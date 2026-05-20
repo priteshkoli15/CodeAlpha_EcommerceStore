@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cart</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Your Cart</h1>
+
+<div id="cartItems"></div>
+
+<button onclick="placeOrder()">Place Order</button>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+const cartDiv = document.getElementById("cartItems");
+
+cart.forEach(item => {
+
+    cartDiv.innerHTML += `
+        <div class="card">
+            <h2>${item.name}</h2>
+            <p>₹${item.price}</p>
+        </div>
+    `;
+});
+
+function placeOrder(){
+
+    fetch("/order", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify(cart)
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        alert(data.message);
+
+        localStorage.removeItem("cart");
+
+        window.location.href = "/";
+    });
+}
+
+</script>
+
+</body>
+</html>
